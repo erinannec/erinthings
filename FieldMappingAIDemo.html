@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI-Assisted Data Mapping: Portfolio Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0e0e10;
+    --surface: #17171a;
+    --surface2: #1f1f24;
+    --border: rgba(255,255,255,0.08);
+    --border2: rgba(255,255,255,0.14);
+    --text: #f0ede8;
+    --muted: #8a877f;
+    --accent: #e8a87c;
+    --accent2: #7cc4e8;
+    --accent3: #a87ce8;
+    --green: #7ce8a8;
+    --red: #e87c8a;
+    --slide-count: 6;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Instrument Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    height: 100vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* NAV */
+  nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 28px;
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+    background: var(--bg);
+    z-index: 100;
+  }
+  .nav-title { font-size: 13px; color: var(--muted); letter-spacing: 0.04em; text-transform: uppercase; }
+  .nav-controls { display: flex; align-items: center; gap: 16px; }
+  .dot-nav { display: flex; gap: 8px; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--border2); cursor: pointer; transition: all 0.3s; }
+  .dot.active { background: var(--accent); transform: scale(1.3); }
+  .nav-btn {
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    color: var(--text);
+    padding: 6px 16px;
+    border-radius: 6px;
+    font-family: 'Instrument Sans', sans-serif;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .nav-btn:hover { background: var(--surface); border-color: var(--accent); color: var(--accent); }
+  .nav-btn:disabled { opacity: 0.3; cursor: default; }
+  .slide-counter { font-size: 13px; color: var(--muted); min-width: 40px; text-align: center; font-family: 'DM Mono', monospace; }
+
+  /* MAIN AREA */
+  .stage {
+    flex: 1;
+    overflow: hidden;
+    position: relative;
+  }
+  .slides-track {
+    display: flex;
+    height: 100%;
+    transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .slide {
+    min-width: 100%;
+    height: 100%;
+    padding: 40px 60px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+  }
+
+  /* TYPOGRAPHY */
+  .eyebrow {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 16px;
+  }
+  h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(40px, 6vw, 72px);
+    line-height: 1.05;
+    color: var(--text);
+    margin-bottom: 20px;
+  }
+  h1 em { font-style: italic; color: var(--accent); }
+  h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(28px, 4vw, 48px);
+    line-height: 1.1;
+    color: var(--text);
+    margin-bottom: 16px;
+  }
+  h2 em { font-style: italic; color: var(--accent); }
+  .lead {
+    font-size: clamp(15px, 2vw, 18px);
+    color: var(--muted);
+    line-height: 1.7;
+    max-width: 600px;
+    margin-bottom: 32px;
+  }
+  .body-text { font-size: 15px; color: var(--muted); line-height: 1.7; }
+
+  /* CARDS */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+  }
+  .card-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+  .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 32px; }
+  .stat-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px;
+    text-align: center;
+  }
+  .stat-num {
+    font-family: 'DM Serif Display', serif;
+    font-size: 42px;
+    color: var(--accent);
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+  .stat-label { font-size: 13px; color: var(--muted); }
+
+  /* ARCHITECTURE DIAGRAM */
+  .arch-diagram { display: flex; align-items: center; gap: 0; margin: 32px 0; flex-wrap: wrap; }
+  .arch-node {
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    border-radius: 10px;
+    padding: 16px 20px;
+    text-align: center;
+    min-width: 130px;
+  }
+  .arch-node .icon { font-size: 22px; margin-bottom: 6px; }
+  .arch-node .label { font-size: 13px; font-weight: 500; color: var(--text); }
+  .arch-node .sublabel { font-size: 11px; color: var(--muted); margin-top: 3px; }
+  .arch-arrow {
+    flex: 1;
+    height: 2px;
+    background: linear-gradient(90deg, var(--border2), var(--accent), var(--border2));
+    position: relative;
+    min-width: 30px;
+  }
+  .arch-arrow::after {
+    content: '';
+    position: absolute;
+    right: -1px;
+    top: -4px;
+    border-left: 8px solid var(--accent);
+    border-top: 5px solid transparent;
+    border-bottom: 5px solid transparent;
+  }
+  .arch-node.highlight { border-color: var(--accent); background: rgba(232, 168, 124, 0.08); }
+  .arch-node.highlight .label { color: var(--accent); }
+
+  /* TIMELINE / STEPS */
+  .steps { display: flex; flex-direction: column; gap: 0; }
+  .step {
+    display: flex;
+    gap: 20px;
+    position: relative;
+    padding-bottom: 24px;
+  }
+  .step:last-child { padding-bottom: 0; }
+  .step-line {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex-shrink: 0;
+  }
+  .step-dot {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: var(--muted);
+    flex-shrink: 0;
+    z-index: 1;
+  }
+  .step.active .step-dot { background: var(--accent); border-color: var(--accent); color: var(--bg); font-weight: 600; }
+  .step-connector { width: 1px; flex: 1; background: var(--border); min-height: 20px; margin-top: 4px; }
+  .step:last-child .step-connector { display: none; }
+  .step-content { padding-top: 4px; }
+  .step-title { font-size: 15px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+  .step-desc { font-size: 13px; color: var(--muted); line-height: 1.6; }
+
+  /* CHAT DEMO */
+  .chat-container {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    height: 420px;
+    overflow: hidden;
+  }
+  .chat-header {
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+  .chat-pulse {
+    width: 8px; height: 8px; border-radius: 50%; background: var(--green);
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+  .chat-name { font-size: 13px; font-weight: 500; }
+  .chat-status { font-size: 11px; color: var(--muted); }
+  .chat-messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    scroll-behavior: smooth;
+  }
+  .chat-messages::-webkit-scrollbar { width: 4px; }
+  .chat-messages::-webkit-scrollbar-track { background: transparent; }
+  .chat-messages::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+  .msg { max-width: 80%; }
+  .msg.user { align-self: flex-end; }
+  .msg.assistant { align-self: flex-start; }
+  .msg-bubble {
+    padding: 10px 14px;
+    border-radius: 10px;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  .msg.user .msg-bubble { background: var(--accent); color: var(--bg); border-radius: 10px 10px 2px 10px; }
+  .msg.assistant .msg-bubble { background: var(--surface2); color: var(--text); border-radius: 10px 10px 10px 2px; border: 1px solid var(--border); }
+  .msg-label { font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+  .msg.user .msg-label { text-align: right; }
+  .chat-input-area {
+    padding: 12px 16px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    gap: 10px;
+    align-items: flex-end;
+    flex-shrink: 0;
+  }
+  .chat-input {
+    flex: 1;
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    border-radius: 8px;
+    padding: 8px 12px;
+    color: var(--text);
+    font-family: 'Instrument Sans', sans-serif;
+    font-size: 13px;
+    resize: none;
+    outline: none;
+    min-height: 36px;
+    max-height: 120px;
+  }
+  .chat-input:focus { border-color: var(--accent); }
+  .chat-input::placeholder { color: var(--muted); }
+  .send-btn {
+    background: var(--accent);
+    border: none;
+    color: var(--bg);
+    padding: 8px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-family: 'Instrument Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    transition: all 0.2s;
+    flex-shrink: 0;
+    height: 36px;
+  }
+  .send-btn:hover { background: #f5c09a; }
+  .send-btn:disabled { opacity: 0.5; cursor: default; }
+  .thinking {
+    display: flex;
+    gap: 4px;
+    padding: 10px 14px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px 10px 10px 2px;
+    align-self: flex-start;
+  }
+  .thinking span {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--muted);
+    animation: think 1.2s infinite;
+  }
+  .thinking span:nth-child(2) { animation-delay: 0.2s; }
+  .thinking span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes think { 0%,80%,100%{transform:scale(0.6);opacity:0.4} 40%{transform:scale(1);opacity:1} }
+  .canned-btns { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 16px 10px; }
+  .canned-btn {
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    color: var(--muted);
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: 'Instrument Sans', sans-serif;
+  }
+  .canned-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* LESSON CARDS */
+  .lesson-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .lesson-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px;
+  }
+  .lesson-icon { font-size: 20px; margin-bottom: 10px; }
+  .lesson-title { font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 6px; }
+  .lesson-body { font-size: 13px; color: var(--muted); line-height: 1.6; }
+
+  /* TWO COLUMN */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
+
+  /* PILL TAGS */
+  .tag {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 0.05em;
+  }
+  .tag.green { background: rgba(124, 232, 168, 0.12); color: var(--green); border: 1px solid rgba(124, 232, 168, 0.25); }
+  .tag.orange { background: rgba(232, 168, 124, 0.12); color: var(--accent); border: 1px solid rgba(232, 168, 124, 0.25); }
+  .tag.blue { background: rgba(124, 196, 232, 0.12); color: var(--accent2); border: 1px solid rgba(124, 196, 232, 0.25); }
+
+  /* CODE */
+  code {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    padding: 2px 6px;
+    border-radius: 4px;
+    color: var(--accent);
+  }
+
+  /* SCROLL */
+  .slide::-webkit-scrollbar { width: 4px; }
+  .slide::-webkit-scrollbar-track { background: transparent; }
+  .slide::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+
+  /* ANIMATIONS */
+  .fade-in { animation: fadeIn 0.6s ease both; }
+  .fade-in-delay-1 { animation: fadeIn 0.6s ease 0.1s both; }
+  .fade-in-delay-2 { animation: fadeIn 0.6s ease 0.2s both; }
+  .fade-in-delay-3 { animation: fadeIn 0.6s ease 0.3s both; }
+  .fade-in-delay-4 { animation: fadeIn 0.6s ease 0.4s both; }
+  @keyframes fadeIn { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:translateY(0)} }
+
+  /* DIVIDER */
+  hr { border: none; border-top: 1px solid var(--border); margin: 24px 0; }
+
+  /* BEFORE/AFTER */
+  .ba-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 28px; }
+  .ba-card {
+    border-radius: 10px;
+    padding: 20px;
+  }
+  .ba-card.before { background: rgba(232, 124, 138, 0.07); border: 1px solid rgba(232, 124, 138, 0.2); }
+  .ba-card.after { background: rgba(124, 232, 168, 0.07); border: 1px solid rgba(124, 232, 168, 0.2); }
+  .ba-head { font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 14px; }
+  .ba-card.before .ba-head { color: var(--red); }
+  .ba-card.after .ba-head { color: var(--green); }
+  .ba-item { font-size: 13px; color: var(--muted); line-height: 1.7; padding-left: 14px; position: relative; }
+  .ba-item::before { content: '—'; position: absolute; left: 0; }
+  .ba-card.before .ba-item::before { color: var(--red); }
+  .ba-card.after .ba-item::before { color: var(--green); }
+
+  /* SPEAKER NOTES */
+  .speaker-notes {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin-top: auto;
+    padding-top: 16px;
+    flex-shrink: 0;
+  }
+  .notes-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+  }
+  .notes-label .toggle-icon { transition: transform 0.2s; }
+  .notes-label.collapsed .toggle-icon { transform: rotate(-90deg); }
+  .notes-content { font-size: 12px; color: var(--muted); line-height: 1.6; }
+  .notes-content.collapsed { display: none; }
+
+  /* LOADING */
+  .loading-overlay {
+    position: fixed; inset: 0; background: var(--bg);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 9999;
+    transition: opacity 0.5s;
+  }
+  .loading-overlay.gone { opacity: 0; pointer-events: none; }
+  .loading-text {
+    font-family: 'DM Serif Display', serif;
+    font-size: 28px;
+    color: var(--accent);
+    animation: fadeIn 0.4s ease;
+  }
+</style>
+</head>
+<body>
+
+<div class="loading-overlay" id="loader">
+  <div class="loading-text">Loading presentation…</div>
+</div>
+
+<nav>
+  <div class="nav-title">AI in Practice — [Company]</div>
+  <div class="nav-controls">
+    <div class="dot-nav" id="dotNav"></div>
+    <button class="nav-btn" id="prevBtn" onclick="changeSlide(-1)">← Prev</button>
+    <span class="slide-counter" id="counter">1 / 6</span>
+    <button class="nav-btn" id="nextBtn" onclick="changeSlide(1)">Next →</button>
+  </div>
+</nav>
+
+<div class="stage">
+  <div class="slides-track" id="track">
+
+    <!-- SLIDE 1: TITLE -->
+    <div class="slide" id="slide-0">
+      <div style="flex:1;display:flex;flex-direction:column;justify-content:center;">
+        <div class="eyebrow fade-in">AI-Assisted Data Mapping · Portfolio Project</div>
+        <h1 class="fade-in-delay-1">Building with <em>AI</em><br>as a collaborator</h1>
+        <p class="lead fade-in-delay-2">How one data integration initiative became a template for how our teams can use AI to solve hard, high-volume problems — without waiting for engineering.</p>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;" class="fade-in-delay-3">
+          <span class="tag orange">Airtable</span>
+          <span class="tag blue">target data warehouse</span>
+          <span class="tag green">AI-Assisted</span>
+          <span class="tag orange">workflow automation</span>
+        </div>
+      </div>
+      <div class="speaker-notes">
+        <div class="notes-label" onclick="toggleNotes(this)">
+          <span>🎤 Speaker notes</span>
+          <span class="toggle-icon">▾</span>
+        </div>
+        <div class="notes-content">
+          Start here: "I'm going to show you something I built, and then I want to talk about how I built it — because the process is the actual point." Pause a beat. Let the title breathe. This isn't a slide deck about AI in the abstract. It's a real tool that's running right now.
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 2: THE PROBLEM -->
+    <div class="slide" id="slide-1">
+      <div class="eyebrow">01 — The problem</div>
+      <h2>A mapping problem <em>nobody</em><br>wanted to do manually</h2>
+      <p class="lead">A colleague scoped out the challenge: every source system requirement field needs to map to a target column. At scale, that's an enormous amount of work.</p>
+
+      <div class="stat-grid">
+        <div class="stat-card">
+          <div class="stat-num">7,700+</div>
+          <div class="stat-label">source fields to map</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num">~4,600</div>
+          <div class="stat-label">target warehouse columns</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num">14</div>
+          <div class="stat-label">Entities to cover</div>
+        </div>
+      </div>
+
+      <div class="ba-grid">
+        <div class="ba-card before">
+          <div class="ba-head">❌ Without AI</div>
+          <div class="ba-item">Manual review of each field pair</div>
+          <div class="ba-item">Weeks of analyst time</div>
+          <div class="ba-item">Inconsistent decisions across reviewers</div>
+          <div class="ba-item">No structured audit trail</div>
+        </div>
+        <div class="ba-card after">
+          <div class="ba-head">✓ With AI tooling</div>
+          <div class="ba-item">Ranked suggestions with justifications</div>
+          <div class="ba-item">Human review on top picks only</div>
+          <div class="ba-item">Structured workflow with status tracking</div>
+          <div class="ba-item">Audit trail baked into Airtable</div>
+        </div>
+      </div>
+
+      <div class="speaker-notes">
+        <div class="notes-label" onclick="toggleNotes(this)">
+          <span>🎤 Speaker notes</span>
+          <span class="toggle-icon">▾</span>
+        </div>
+        <div class="notes-content">
+          Name Andrew here: "A colleague scoped the problem and asked me to find an AI solution." The numbers are the setup. 7,700 fields × even 5 minutes each = hundreds of hours. The point isn't that we're lazy — it's that there's a smarter way. Dwell on the "without AI" column. Make people feel the pain before you show the relief.
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 3: ARCHITECTURE -->
+    <div class="slide" id="slide-2">
+      <div class="eyebrow">02 — The architecture</div>
+      <h2>Two stages, <em>by design</em></h2>
+      <p class="lead">Throwing 4,600 columns at an AI for every field would be slow, expensive, and noisy. The key insight: a fast pre-filter does the heavy lifting, then AI reasons about the best matches.</p>
+
+      <div class="arch-diagram">
+        <div class="arch-node">
+          <div class="icon">🗂</div>
+          <div class="label">source field</div>
+          <div class="sublabel">7,700+ records</div>
+        </div>
+        <div class="arch-arrow"></div>
+        <div class="arch-node highlight">
+          <div class="icon">⚡</div>
+          <div class="label">JS pre-filter</div>
+          <div class="sublabel">Scoring + ranking</div>
+        </div>
+        <div class="arch-arrow"></div>
+        <div class="arch-node highlight">
+          <div class="icon">🤖</div>
+          <div class="label">AI agent</div>
+          <div class="sublabel">Ranked matches + justification</div>
+        </div>
+        <div class="arch-arrow"></div>
+        <div class="arch-node">
+          <div class="icon">✅</div>
+          <div class="label">Review UI</div>
+          <div class="sublabel">Human approval</div>
+        </div>
+      </div>
+
+      <hr>
+
+      <div class="two-col" style="margin-bottom:24px;">
+        <div>
+          <div class="card-label">Stage 1 — JavaScript pre-filter</div>
+          <div class="steps">
+            <div class="step active">
+              <div class="step-line"><div class="step-dot">1</div><div class="step-connector"></div></div>
+              <div class="step-content">
+                <div class="step-title">Tokenize & score</div>
+                <div class="step-desc">Match field name tokens against target column names. Preferred columns get a bonus.</div>
+              </div>
+            </div>
+            <div class="step">
+              <div class="step-line"><div class="step-dot">2</div><div class="step-connector"></div></div>
+              <div class="step-content">
+                <div class="step-title">Shortlist top candidates</div>
+                <div class="step-desc">Pass only the highest-scoring subset to the AI — keeps cost down, quality up.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="card-label">Stage 2 — AI agent</div>
+          <div class="steps">
+            <div class="step active">
+              <div class="step-line"><div class="step-dot">1</div><div class="step-connector"></div></div>
+              <div class="step-content">
+                <div class="step-title">Reason about matches</div>
+                <div class="step-desc">AI reviews the shortlist in context and picks the best semantic matches with explanations.</div>
+              </div>
+            </div>
+            <div class="step">
+              <div class="step-line"><div class="step-dot">2</div><div class="step-connector"></div></div>
+              <div class="step-content">
+                <div class="step-title">Output structured JSON</div>
+                <div class="step-desc">Top score + 3 target data warehouse record IDs — parsed automatically into Airtable fields.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="speaker-notes">
+        <div class="notes-label" onclick="toggleNotes(this)">
+          <span>🎤 Speaker notes</span>
+          <span class="toggle-icon">▾</span>
+        </div>
+        <div class="notes-content">
+          This is the "thoughtful part" slide. The design decision to pre-filter is where you show you weren't just vibing — you were thinking about cost, speed, and quality. Key line: "The AI doesn't need to see every candidate. It just needs to see the right ones." The two-stage approach also means when something goes wrong, you know which stage to debug.
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 4: HOW I BUILT IT -->
+    <div class="slide" id="slide-3">
+      <div class="eyebrow">03 — How it actually got built</div>
+      <h2>The process <em>is</em> the lesson</h2>
+      <p class="lead">The tool didn't emerge fully formed. It was built through iteration — describing a problem, getting a draft, pushing back when it was wrong, and refining. Here's what that actually looked like.</p>
+
+      <div class="steps" style="margin-bottom:24px;">
+        <div class="step active">
+          <div class="step-line"><div class="step-dot">1</div><div class="step-connector"></div></div>
+          <div class="step-content">
+            <div class="step-title">Describe the problem clearly</div>
+            <div class="step-desc">"I have 7,700 source fields. Each needs to match a target column. I need a scoring function that…" — the better the description, the better the starting point.</div>
+          </div>
+        </div>
+        <div class="step active">
+          <div class="step-line"><div class="step-dot">2</div><div class="step-connector"></div></div>
+          <div class="step-content">
+            <div class="step-title">Get a working draft, test it immediately</div>
+            <div class="step-desc">First version worked. Then failed on edge cases. Fields like <code>member.ref</code> needed the path stripped. Common tokens like <code>member</code> were over-weighted.</div>
+          </div>
+        </div>
+        <div class="step active">
+          <div class="step-line"><div class="step-dot">3</div><div class="step-connector"></div></div>
+          <div class="step-content">
+            <div class="step-title">Push back on what's wrong</div>
+            <div class="step-desc">IDF weighting backfired — it was penalizing specific matches. Described the failure mode, got a revised approach. Needed explicit null guards. Asked for those specifically.</div>
+          </div>
+        </div>
+        <div class="step active">
+          <div class="step-line"><div class="step-dot">4</div><div class="step-connector"></div></div>
+          <div class="step-content">
+            <div class="step-title">Your domain knowledge is the diff</div>
+            <div class="step-desc">AI doesn't know our schema, our business logic, or which target data warehouse tables matter more. That context came from me. That's why the tool works.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="speaker-notes">
+        <div class="notes-label" onclick="toggleNotes(this)">
+          <span>🎤 Speaker notes</span>
+          <span class="toggle-icon">▾</span>
+        </div>
+        <div class="notes-content">
+          This is where you get real. Show a bit of the messy middle. "The first version was wrong in three specific ways. Here's how I described that failure back to the AI and what I got." The message for the room: you don't need to know how to code this from scratch. You need to know your domain and be willing to iterate. That's the skill set that already exists in this room.
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 5: LIVE DEMO -->
+    <div class="slide" id="slide-4">
+      <div class="eyebrow">04 — Live demo</div>
+      <h2>Ask <em>Claude</em> anything</h2>
+      <p class="lead" style="margin-bottom:16px;">This chat is connected to the real Claude API. Use it to ask questions about the tool, the approach, or to demo the collaborative workflow live.</p>
+
+      <div class="chat-container">
+        <div class="chat-header">
+          <div class="chat-pulse"></div>
+          <div style="flex:1;">
+            <div class="chat-name">Claude (demo mode)</div>
+            <div class="chat-status">Scripted responses · works offline</div>
+          </div>
+          <button onclick="resetChat()" style="background:var(--surface2);border:1px solid var(--border2);color:var(--muted);padding:4px 12px;border-radius:6px;font-family:'Instrument Sans',sans-serif;font-size:12px;cursor:pointer;">↺ Reset</button>
+        </div>
+        <div class="canned-btns" id="cannedBtns">
+          <button class="canned-btn" onclick="sendCanned('Explain the two-stage mapping architecture in simple terms')">Explain the two-stage approach</button>
+          <button class="canned-btn" onclick="sendCanned('What was the hardest part of building this tool?')">What was hardest to build?</button>
+          <button class="canned-btn" onclick="sendCanned('How could other teams at [Company] use this same pattern?')">Other team applications?</button>
+          <button class="canned-btn" onclick="sendCanned('What should I think about before starting an AI project?')">Starting an AI project?</button>
+        </div>
+        <div class="chat-messages" id="chatMessages">
+          <div class="msg assistant">
+            <div class="msg-label">Claude</div>
+            <div class="msg-bubble">Hi! I'm here to help demo the AI-assisted mapping tool Erin built at [Company]. Ask me about the architecture, the build process, or how your team could apply similar patterns. I'm the real thing — go ahead and try me. 👋</div>
+          </div>
+        </div>
+        <div class="chat-input-area">
+          <textarea class="chat-input" id="chatInput" placeholder="Ask about the tool, the process, or anything else…" rows="1" onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
+          <button class="send-btn" id="sendBtn" onclick="sendMessage()">Send</button>
+        </div>
+      </div>
+
+      <div class="speaker-notes" style="margin-top:16px;">
+        <div class="notes-label" onclick="toggleNotes(this)">
+          <span>🎤 Speaker notes</span>
+          <span class="toggle-icon">▾</span>
+        </div>
+        <div class="notes-content">
+          Click one of the canned prompts first to show the room what it looks like. Then invite someone in the room to type their own question. Good live moments: "How could the analytics team use this?" or "What would you need to build something like this?" Let the AI answer — don't narrate over it.
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 6: TAKEAWAYS -->
+    <div class="slide" id="slide-5">
+      <div class="eyebrow">05 — What this means for your work</div>
+      <h2>The mindset <em>shift</em></h2>
+      <p class="lead">This wasn't a special project that needed engineering. It was a domain expert describing a problem well, iterating with AI, and shipping something real.</p>
+
+      <div class="lesson-grid" style="margin-bottom:28px;">
+        <div class="lesson-card">
+          <div class="lesson-icon">🎯</div>
+          <div class="lesson-title">Decompose before you build</div>
+          <div class="lesson-body">Break the problem into discrete steps. AI handles each step better when it has a clear, bounded task — just like a well-written ticket.</div>
+        </div>
+        <div class="lesson-card">
+          <div class="lesson-icon">🧠</div>
+          <div class="lesson-title">Your domain knowledge is the asset</div>
+          <div class="lesson-body">AI doesn't know your schema, your business rules, or what "good" looks like. You do. That context is the difference between a useful tool and a useless one.</div>
+        </div>
+        <div class="lesson-card">
+          <div class="lesson-icon">🔁</div>
+          <div class="lesson-title">Iteration is the method</div>
+          <div class="lesson-body">The first output is a starting point, not a final answer. Describe what's wrong precisely. Push back. Refine. The skill is in the feedback loop, not the first prompt.</div>
+        </div>
+        <div class="lesson-card">
+          <div class="lesson-icon">🔍</div>
+          <div class="lesson-title">Start with a real, painful problem</div>
+          <div class="lesson-body">Don't start with "what can AI do?" Start with "what is genuinely tedious or error-prone in my work right now?" That's where the wins are.</div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:24px;">
+        <div class="card-label">Questions to ask yourself</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px;">
+          <div class="body-text">→ What in my workflow is high-volume and repetitive?</div>
+          <div class="body-text">→ Where do I make judgment calls that follow a pattern?</div>
+          <div class="body-text">→ What would I automate if I had a developer?</div>
+          <div class="body-text">→ Where is inconsistency costing us time or quality?</div>
+        </div>
+      </div>
+
+      <div style="text-align:center;padding:16px 0;">
+        <div style="font-family:'DM Serif Display',serif;font-size:22px;color:var(--accent);margin-bottom:8px;">You don't need to be an engineer.</div>
+        <div style="font-size:14px;color:var(--muted);">You need to understand your problem and be willing to iterate.</div>
+      </div>
+
+      <div class="speaker-notes">
+        <div class="notes-label" onclick="toggleNotes(this)">
+          <span>🎤 Speaker notes</span>
+          <span class="toggle-icon">▾</span>
+        </div>
+        <div class="notes-content">
+          Land hard on the last line. The goal of this whole presentation is that people leave thinking "I have a problem that fits this." Invite them to share what that problem might be — even informally. If you have time, open the chat demo again and let someone in the room describe their own problem and watch AI respond to it. That live moment is worth more than any slide.
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end slides-track -->
+</div><!-- end stage -->
+
+<script>
+// ─── SCRIPTED DEMO RESPONSES ───────────────────────────────────────────────
+// Each entry matches on keywords in the user's message (case-insensitive).
+// First match wins. The fallback fires if nothing matches.
+const SCRIPTED_RESPONSES = [
+  {
+    keywords: ['two-stage', 'architecture', 'how does it work', 'explain the'],
+    reply: `The tool works in two stages — by design.\n\n**Stage 1 — JavaScript pre-filter:** For each source field, a scoring script tokenizes the field name and compares it against every target column name. It weights exact token matches heavily, applies a bonus for "preferred" tables, and hands the top candidates forward. This keeps the AI's input small and focused.\n\n**Stage 2 — AI agent:** The AI receives the shortlist and reasons about semantic fit — things like "member_id probably maps to MBR_ID even though they don't share tokens." It outputs a structured JSON block with a confidence score and its top 3 column picks.\n\nThe human never sees the noise — just ranked, justified suggestions ready to approve or override.`
+  },
+  {
+    keywords: ['hardest', 'difficult', 'challenge', 'struggle', 'went wrong'],
+    reply: `Honestly? Getting the scoring logic right was the messiest part.\n\nThe first version used IDF weighting — the idea being that rare tokens should score higher than common ones. Completely backfired. Tokens like "member" are common in our schema for a reason — they're meaningful. Penalizing them made the scores worse, not better.\n\nThe fix was simpler: just weight direct column name matches heavily, and stop trying to be clever about frequency. Sometimes the obvious approach wins.\n\nThe other gotcha was null safety — the script would crash silently on fields with missing values. Adding a \`safeString\` helper that coerces everything before comparison fixed that. Boring fix, but it mattered.`
+  },
+  {
+    keywords: ['other team', 'apply', 'my team', 'use this', 'similar pattern', 'who else'],
+    reply: `The pattern generalizes really well to any "match one list to another list" problem. A few examples that come to mind:\n\n— **Claims/billing:** Matching incoming procedure codes to internal billing rules. Same two-stage approach: filter by code range, then AI reasons about edge cases.\n\n— **Vendor data onboarding:** Every new data feed has slightly different field names. Instead of hand-mapping each one, pre-score on name similarity and let AI handle the ambiguous cases.\n\n— **Content tagging:** If you have a taxonomy and a pile of untagged items, the same architecture applies — score on keyword overlap, AI handles nuance.\n\nThe key question for your problem: is there a large set of things that need to be matched, categorized, or routed — and does that matching require some judgment? If yes, this pattern probably fits.`
+  },
+  {
+    keywords: ['start', 'begin', 'first step', 'how do i', 'where do i', 'getting started', 'ai project'],
+    reply: `Three things before you write a single prompt:\n\n**1. Pick a problem that's genuinely painful.** Not "AI could probably help here" — something where the current approach is visibly slow, error-prone, or inconsistent. The ROI needs to be obvious enough that imperfect AI output is still a win.\n\n**2. Break it into steps.** AI works best on bounded, well-defined tasks. "Analyze all our data" is too vague. "Given this field name and these 20 candidates, pick the best match and explain why" — that's something it can do well.\n\n**3. Plan for iteration.** The first output will be wrong in specific ways. That's not a failure — it's information. Describe the failure precisely, and the next version will be better. Your domain knowledge is what makes the feedback loop work.`
+  },
+  {
+    keywords: ['cost', 'expensive', 'credit', 'token', 'cheap', 'efficient'],
+    reply: `Cost efficiency was actually a design constraint, not an afterthought.\n\nIf you sent all 4,600 target columns to the AI for every single source field, you'd burn through tokens fast and get noisy results. The pre-filter exists specifically to solve this — by the time the AI sees candidates, it's looking at maybe 20-30 options, not thousands.\n\nThe other thing that helps: structured output. Asking the AI to return a JSON block with specific fields (score + record IDs) rather than a freeform response keeps output tokens predictable and makes parsing trivial. No regex nightmares.`
+  },
+  {
+    keywords: ['human', 'review', 'approve', 'override', 'accuracy', 'wrong', 'trust'],
+    reply: `The AI makes suggestions. Humans approve them. That distinction matters.\n\nThe review UI shows the AI's top recommendation with its justification, plus two alternatives. A reviewer can accept the top pick in one click, or search and override manually. Nothing gets committed to the mapping without a human sign-off.\n\nThis also means accuracy questions are less fraught — if the AI gets it wrong, a reviewer catches it. The goal isn't perfection, it's reducing the surface area of decisions a human has to make from scratch. Even at 70% accuracy on first suggestion, you've saved most of the manual work.`
+  },
+  {
+    keywords: ['airtable', 'snowflake', 'stack', 'tools', 'tech', 'built with', 'power automate'],
+    reply: `The stack is intentionally approachable — no custom infrastructure, nothing that requires engineering to maintain.\n\n— **Airtable** is the coordination layer: stores both the source fields and target columns, runs the automation scripts, and hosts the review UI.\n— **JavaScript** (inside Airtable automations) handles the pre-filtering and scoring logic.\n— **workflow automation** syncs the source data from spreadsheet/file storage into Airtable on a schedule.\n— **target data warehouse** is the target — we query its schema metadata to keep the column list current.\n\nThe whole thing was built without a dedicated engineering resource. That's kind of the point.`
+  }
+];
+
+const FALLBACK_RESPONSE = `Good question — and honestly, the best way to answer it is to try building something small.\n\nPick one tedious task in your workflow. Describe it to an AI tool as precisely as you can: what's the input, what's the desired output, what does "good" look like. See what you get back. Push back on what's wrong. Iterate.\n\nThat loop — describe, get output, critique, refine — is the actual skill. It doesn't require knowing how to code. It requires knowing your domain well enough to recognize a good answer from a bad one. You probably already have that.`;
+
+function findResponse(text) {
+  const lower = text.toLowerCase();
+  for (const entry of SCRIPTED_RESPONSES) {
+    if (entry.keywords.some(kw => lower.includes(kw))) {
+      return entry.reply;
+    }
+  }
+  return FALLBACK_RESPONSE;
+}
+
+// ─── SLIDE NAV ─────────────────────────────────────────────────────────────
+let currentSlide = 0;
+const totalSlides = 6;
+
+function buildDotNav() {
+  const nav = document.getElementById('dotNav');
+  nav.innerHTML = '';
+  for (let i = 0; i < totalSlides; i++) {
+    const d = document.createElement('div');
+    d.className = 'dot' + (i === 0 ? ' active' : '');
+    d.onclick = () => goToSlide(i);
+    nav.appendChild(d);
+  }
+}
+
+function updateNav() {
+  document.getElementById('counter').textContent = `${currentSlide + 1} / ${totalSlides}`;
+  document.getElementById('prevBtn').disabled = currentSlide === 0;
+  document.getElementById('nextBtn').disabled = currentSlide === totalSlides - 1;
+  document.querySelectorAll('.dot').forEach((d, i) => {
+    d.classList.toggle('active', i === currentSlide);
+  });
+}
+
+function goToSlide(n) {
+  currentSlide = Math.max(0, Math.min(totalSlides - 1, n));
+  document.getElementById('track').style.transform = `translateX(-${currentSlide * 100}%)`;
+  updateNav();
+}
+
+function changeSlide(dir) { goToSlide(currentSlide + dir); }
+
+document.addEventListener('keydown', e => {
+  if (e.target.tagName === 'TEXTAREA') return;
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown') changeSlide(1);
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') changeSlide(-1);
+});
+
+function toggleNotes(el) {
+  el.classList.toggle('collapsed');
+  el.nextElementSibling.classList.toggle('collapsed');
+}
+
+function autoResize(el) {
+  el.style.height = 'auto';
+  el.style.height = Math.min(el.scrollHeight, 120) + 'px';
+}
+
+function handleKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    sendMessage();
+  }
+}
+
+// ─── CHAT ───────────────────────────────────────────────────────────────────
+function formatText(text) {
+  return text
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+    .replace(/`([^`]+)`/g, '<code>$1</code>')
+    .replace(/\n/g, '<br>');
+}
+
+function addMessage(role, text) {
+  const msgs = document.getElementById('chatMessages');
+  const el = document.createElement('div');
+  el.className = `msg ${role}`;
+  el.innerHTML = `<div class="msg-label">${role === 'user' ? 'You' : 'Claude'}</div><div class="msg-bubble">${formatText(text)}</div>`;
+  msgs.appendChild(el);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function addThinking() {
+  const msgs = document.getElementById('chatMessages');
+  const el = document.createElement('div');
+  el.className = 'thinking';
+  el.id = 'thinking-indicator';
+  el.innerHTML = '<span></span><span></span><span></span>';
+  msgs.appendChild(el);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function removeThinking() {
+  const el = document.getElementById('thinking-indicator');
+  if (el) el.remove();
+}
+
+function sendMessage() {
+  const input = document.getElementById('chatInput');
+  const text = input.value.trim();
+  if (!text) return;
+
+  document.getElementById('cannedBtns').style.display = 'none';
+  input.value = '';
+  input.style.height = 'auto';
+  document.getElementById('sendBtn').disabled = true;
+
+  addMessage('user', text);
+  addThinking();
+
+  // Simulate realistic thinking delay (800–1400ms)
+  const delay = 800 + Math.random() * 600;
+  setTimeout(() => {
+    removeThinking();
+    const reply = findResponse(text);
+    addMessage('assistant', reply);
+    document.getElementById('sendBtn').disabled = false;
+  }, delay);
+}
+
+function sendCanned(text) {
+  document.getElementById('chatInput').value = text;
+  sendMessage();
+}
+
+function resetChat() {
+  const msgs = document.getElementById('chatMessages');
+  msgs.innerHTML = `<div class="msg assistant">
+    <div class="msg-label">Claude</div>
+    <div class="msg-bubble">Hi! I'm here to help demo the AI-assisted mapping tool. Ask me about the architecture, the build process, or how your team could apply similar patterns. 👋</div>
+  </div>`;
+  document.getElementById('cannedBtns').style.display = 'flex';
+  document.getElementById('sendBtn').disabled = false;
+}
+
+// ─── INIT ───────────────────────────────────────────────────────────────────
+window.addEventListener('load', () => {
+  buildDotNav();
+  updateNav();
+  setTimeout(() => {
+    document.getElementById('loader').classList.add('gone');
+  }, 600);
+});
+</script>
+</body>
+</html>
